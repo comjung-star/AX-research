@@ -49,3 +49,7 @@ For Claude, Gemini, or DeepSeek use the appropriate provider option and correspo
 ## Security and release scope
 
 Only blank .env.example is provided. No actual API keys, private decryption key, raw API response logs, or old API-running workflows are copied into the curated tree. The offline CI workflow uses read-only repository permission and no user API keys. Historical heuristic scan is separate and does not print secret matches. It is not a guarantee of absence of credentials (compressed nested archives, unreachable history and historical Actions logs are outside scope). Source URLs are for attribution; confirm rights and anonymous review requirements before formal publication.
+
+### Final verification record
+
+The `verify` job passed again in [the final data-and-code checkout](https://github.com/comjung-star/AX-research/actions/runs/48094053470). The separate historical security job flagged candidate credential patterns in existing repository history; none matched in the curated HEAD tree. The overall combined run is marked failed because of these historical candidates. No candidate value or location is published. Refer to REPRODUCTION_STATUS.json for scope and limitations. This is not a complete secret audit.

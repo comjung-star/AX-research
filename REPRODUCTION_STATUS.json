@@ -19,13 +19,13 @@
     "RANDOM_CARD_PTC": 0.3279816848517298
   },
   "metric_verification": "PASS: six frozen conditions independently recalculated in connector-side JavaScript, not a clean-checkout execution of Python or Node scripts.",
-  "curated_tree_files": 54,
+  "curated_tree_files": 173,
   "security": "Selected source files checked for common credential and email patterns before copying; actual .env, private keys, workflow files and raw logs excluded from the curated tree. No guarantee of complete secret detection; original history and Actions logs not audited.",
   "pending": [
-    "Current-tree credential check and candidate context classification running.",
+    "Privately review historical credential candidates and rotate any actual exposed credentials. No existing history was rewritten.",
     "New paid API calls and fresh embedding generation intentionally not run; live results can vary.",
     "Verify third-party redistribution rights and anonymous-review policy before manuscript citation.",
-    "Full Actions log, nested compressed archives, oversized blobs, and unreachable/deleted history audit not covered."
+    "Historical Actions logs, nested compressed archives, oversized blobs and unreachable/deleted history not covered by heuristic scan."
   ],
   "verified_models": [
     "openai",
@@ -253,5 +253,25 @@
       "openai_anthropic": 2
     },
     "conclusion": "Candidate patterns in existing reachable history; not yet confirmed as active credentials; no matched values or locations disclosed."
+  },
+  "clean_checkout_ci_final": {
+    "commit": "8c4bf8a92ad755acef045c6bf68b38a66361747e",
+    "run": "https://github.com/comjung-star/AX-research/actions/runs/48094053470",
+    "job": "verify",
+    "result": "PASS"
+  },
+  "history_scan_final": {
+    "run": "https://github.com/comjung-star/AX-research/actions/runs/48094053470",
+    "refs": 73,
+    "blobs": 33007,
+    "matched_candidate_blobs": 5,
+    "current_tree_matched_blobs": 0,
+    "explicit_placeholder_candidate_blobs": 1,
+    "skipped_over_32MiB": 7,
+    "candidate_contexts": {
+      "test_or_example_path": 3,
+      "other_path": 2
+    },
+    "conclusion": "Curated HEAD matched no scanned patterns; historical scan flagged existing candidate blobs requiring private review. Not a determination of credential validity."
   }
 }
