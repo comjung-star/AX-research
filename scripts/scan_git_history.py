@@ -25,7 +25,8 @@ for line in meta.splitlines():
     if kind!=b'blob':continue
     if int(size)>32*1024*1024:skip_large+=1;continue
     blobs.append(oid)
-hits=collections.Counter();text_count=binary_count=0;matched_blobs=0
+current={line.split(b' ',3)[2].split(b'\t')[0] for line in git('ls-tree','-r','HEAD').splitlines()}
+hits=collections.Counter();current_hits=collections.Counter();text_count=binary_count=0;matched_blobs=0;current_matched=0;placeholder_candidates=0;candidate_contexts=collections.Counter()
 with tempfile.TemporaryFile() as stdin:
     stdin.write(b'\n'.join(blobs)+b'\n');stdin.seek(0)
     proc=subprocess.Popen(['git','-C',str(root),'cat-file','--batch'],stdin=stdin,stdout=subprocess.PIPE)
@@ -37,9 +38,20 @@ with tempfile.TemporaryFile() as stdin:
         else:text_count+=1
         # Scan bytes even for binary blobs; does not decompress nested archives.
         found=[name for name,r in rx.items() if r.search(data)]
-        if found:matched_blobs+=1;hits.update(found)
+        if found:
+            matched_blobs+=1;hits.update(found)
+            if oid in current:current_matched+=1;current_hits.update(found)
+            path=oid_paths.get(oid,b'').lower()
+            if any(x in path for x in (b'test',b'fixture',b'example',b'mock')):candidate_contexts['test_or_example_path']+=1
+            elif path.endswith((b'.md',b'.txt',b'.rst')):candidate_contexts['documentation_path']+=1
+            elif path.endswith((b'.py',b'.js',b'.mjs',b'.ts',b'.yml',b'.yaml')):candidate_contexts['code_or_config_path']+=1
+            else:candidate_contexts['other_path']+=1
+            matches=[m.group(0).lower() for name in found for m in rx[name].finditer(data)]
+            # Only an explicit recognizable placeholder is a placeholder candidate.
+            # Do not print match strings, file paths, or object identifiers.
+            if matches and all(any(x in m for x in (b'example',b'placeholder',b'dummy',b'fake',b'your_api',b'test_token',b'xxxxxxxx',b'0000000000')) for m in matches):placeholder_candidates+=1
     assert proc.wait()==0
-result={'refs_scanned':len(refs),'blobs_scanned':len(blobs),'text_blobs':text_count,'binary_blobs_raw_bytes':binary_count,'skipped_over_32MiB':skip_large,'matched_blobs':matched_blobs,'pattern_counts':dict(hits),'limitations':'Heuristic only; nested compressed data, unreachable/deleted refs, GitHub Actions logs and actual secrets store are not inspected.'}
+result={'refs_scanned':len(refs),'blobs_scanned':len(blobs),'text_blobs':text_count,'binary_blobs_raw_bytes':binary_count,'skipped_over_32MiB':skip_large,'matched_blobs':matched_blobs,'pattern_counts':dict(hits),'current_tree_matched_blobs':current_matched,'current_tree_pattern_counts':dict(current_hits),'candidate_contexts':dict(candidate_contexts),'explicit_placeholder_candidate_blobs':placeholder_candidates,'limitations':'Heuristic only; nested compressed data, unreachable/deleted refs, GitHub Actions logs and actual secrets store are not inspected.'}
 print(json.dumps(result,sort_keys=True))
 # A hit is a candidate requiring private review, not proof of an active secret.
 if matched_blobs:raise SystemExit(2)

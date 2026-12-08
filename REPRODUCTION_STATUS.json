@@ -22,10 +22,10 @@
   "curated_tree_files": 54,
   "security": "Selected source files checked for common credential and email patterns before copying; actual .env, private keys, workflow files and raw logs excluded from the curated tree. No guarantee of complete secret detection; original history and Actions logs not audited.",
   "pending": [
-    "Historical secret heuristic scan initiated; results not yet recorded.",
-    "New paid API calls and fresh embedding generation were intentionally not run; live results can vary.",
+    "Current-tree credential check and candidate context classification running.",
+    "New paid API calls and fresh embedding generation intentionally not run; live results can vary.",
     "Verify third-party redistribution rights and anonymous-review policy before manuscript citation.",
-    "Full Actions log and unreachable/deleted history audit not possible with this scan."
+    "Full Actions log, nested compressed archives, oversized blobs, and unreachable/deleted history audit not covered."
   ],
   "verified_models": [
     "openai",
@@ -228,5 +228,30 @@
       "four-model six-condition metrics and agreement",
       "original Node control script"
     ]
+  },
+  "mapping_audit": {
+    "pairs": 448,
+    "accepted_links": 53,
+    "distinct_cases": 49,
+    "original_reviews_included": true
+  },
+  "optional_embedding_generation": {
+    "model_hashes": "config/embedding_model.json",
+    "script": "scripts/regenerate_embeddings.py",
+    "tested": false
+  },
+  "history_scan_initial": {
+    "run": "https://github.com/comjung-star/AX-research/actions/runs/48093555174",
+    "refs": 73,
+    "blobs": 33001,
+    "matched_candidate_blobs": 5,
+    "skipped_over_32MiB": 7,
+    "pattern_counts": {
+      "credential_literal": 3,
+      "github_token": 1,
+      "google_api": 1,
+      "openai_anthropic": 2
+    },
+    "conclusion": "Candidate patterns in existing reachable history; not yet confirmed as active credentials; no matched values or locations disclosed."
   }
 }
