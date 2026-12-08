@@ -1,5 +1,5 @@
 {
-  "status": "FOUR_MODEL_FROZEN_REPLAY_VERIFIED",
+  "status": "FROZEN_PIPELINE_AND_FOUR_MODEL_REPLAY_CI_PASSED",
   "source_commit": "b44aa11569da8b1c11b11532d8a2db69c59f76d7",
   "verified_case_count": 112,
   "verified_question_count": 20,
@@ -22,9 +22,10 @@
   "curated_tree_files": 54,
   "security": "Selected source files checked for common credential and email patterns before copying; actual .env, private keys, workflow files and raw logs excluded from the curated tree. No guarantee of complete secret detection; original history and Actions logs not audited.",
   "pending": [
-    "Complete original request inventory and embedding vectors; clean checkout of full online pipeline not verified.",
-    "Third-party redistribution rights and anonymous review policy.",
-    "Full historical repository and Actions log secret audit not completed."
+    "Historical secret heuristic scan initiated; results not yet recorded.",
+    "New paid API calls and fresh embedding generation were intentionally not run; live results can vary.",
+    "Verify third-party redistribution rights and anonymous-review policy before manuscript citation.",
+    "Full Actions log and unreachable/deleted history audit not possible with this scan."
   ],
   "verified_models": [
     "openai",
@@ -205,5 +206,27 @@
     }
   },
   "published_csv_verified_rows": 2240,
-  "post_publication_sensitive_path_check": "PASS: no actual .env, private-key extension, raw API/log directories or Actions workflows in curated tree"
+  "post_publication_sensitive_path_check": "PASS: no actual .env, private-key extension, raw API/log directories or Actions workflows in curated tree",
+  "frozen_requests": {
+    "total": 104,
+    "question_authoring": 4,
+    "perspective_selection": 20,
+    "relevance_evaluation": 80
+  },
+  "frozen_vectors": {
+    "bytes": 1683673,
+    "sha256": "ca56c388ba5a31f93fe8c4ebd566759adb4767fae086eec7dd10245930304f78"
+  },
+  "clean_checkout_ci": {
+    "commit": "7721474c8aa31ac48a2bbc3216c3ee768637fbf6",
+    "run": "https://github.com/comjung-star/AX-research/actions/runs/48093153142",
+    "result": "PASS",
+    "checks": [
+      "104 original requests and all 2240 judge input positions",
+      "20 questions ranked with original frozen embeddings and selector implementation",
+      "six OpenAI metrics",
+      "four-model six-condition metrics and agreement",
+      "original Node control script"
+    ]
+  }
 }

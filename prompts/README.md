@@ -1,3 +1,3 @@
-# Original prompt records
+# Frozen prompts and requests
 
-The six frozen request JSON files preserve the actual system prompt, input payload and JSON response schema for four question authoring requests, one representative perspective selection request and one representative relevance evaluation request. The original authoring and selection implementation is retained under scripts/ and src/. These are representative selection/judging requests, not all 100 requests. No authentication headers are included.
+All 104 original request bodies are preserved in docs/perspective-omission-validation20-20261110/planned-requests/ (4 authoring, 20 perspective selection, 80 relevance judging). request_inventory.json records their original Git blob identifiers. The six text files are convenience excerpts; the original JSON is authoritative. Run python scripts/run_frozen_request.py for offline validation.
