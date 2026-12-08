@@ -1,0 +1,24 @@
+name: Paper reproduction (offline)
+on:
+  push:
+    branches: [paper-reproduction]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements-reproduction.txt
+      - run: python scripts/run_frozen_request.py
+      - run: python scripts/replay_frozen_rankings.py
+      - run: python scripts/verify_frozen_metrics.py
+      - run: python scripts/verify_four_model_metrics.py
+      - run: node scripts/perspective_selector_ablation_20261114.mjs
