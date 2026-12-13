@@ -12,6 +12,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 2
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -21,7 +22,7 @@ jobs:
           python - <<'PY'
           import subprocess, pathlib, re, json, zipfile, io, hashlib
           root=pathlib.Path('review-package'); root.mkdir()
-          source='f8235552509bbd4bde2801622eb1b1d453b4c616'
+          source='HEAD'
           tracked=subprocess.check_output(['git','ls-tree','-r','--name-only','-z',source]).decode().split('\0')
           excluded={'.env.example','.gitignore','.gitattributes','SOURCE_CODE_SCAN.json','prompts/SCAN_STATUS.json','scripts/scan_git_history.py'}
           for p in filter(None,tracked):
@@ -100,7 +101,7 @@ jobs:
           python - <<'PY'
           import pathlib, zipfile, subprocess, hashlib, json
           root=pathlib.Path('review-package')
-          source='f8235552509bbd4bde2801622eb1b1d453b4c616'
+          source='HEAD'
           # The control script can write generated outputs; restore the frozen originals.
           for p in root.rglob('*'):
               if p.is_file() and '__pycache__' in p.parts: p.unlink()
