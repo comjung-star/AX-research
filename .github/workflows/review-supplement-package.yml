@@ -1,0 +1,126 @@
+name: Anonymous review supplement
+on:
+  push:
+    branches: [review-supplement-package-20261213]
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Prepare anonymous archive tree
+        shell: bash
+        run: |
+          python - <<'PY'
+          import subprocess, pathlib, re, json, zipfile, io, hashlib
+          root=pathlib.Path('review-package'); root.mkdir()
+          source='f8235552509bbd4bde2801622eb1b1d453b4c616'
+          tracked=subprocess.check_output(['git','ls-tree','-r','--name-only','-z',source]).decode().split('\0')
+          excluded={'.env.example','.gitignore','.gitattributes','SOURCE_CODE_SCAN.json','prompts/SCAN_STATUS.json','scripts/scan_git_history.py'}
+          for p in filter(None,tracked):
+              if p.startswith('.github/') or p in excluded: continue
+              b=subprocess.check_output(['git','show',source+':'+p])
+              target=root/p; target.parent.mkdir(parents=True,exist_ok=True); target.write_bytes(b)
+          readme="""# Enterprise AX case recommendation — anonymous review materials
+
+          This archive contains the frozen research inputs and outputs for the manuscript. File paths are relative to this directory. See the accompanying Korean supplementary-material guide for question texts and the file index.
+
+          ## Reproduce frozen research results (no paid API calls)
+          Python 3.11+ and Node.js 18+:
+
+          ```sh
+          python -m pip install -r requirements-reproduction.txt
+          python scripts/run_frozen_request.py
+          python scripts/replay_frozen_rankings.py
+          python scripts/verify_frozen_metrics.py
+          python scripts/verify_four_model_metrics.py
+          node scripts/perspective_selector_ablation_20261114.mjs
+          ```
+
+          The experiment has 112 structured cases, 84 unique source URLs, 20 synthetic questions and 8,960 relevance grades (2,240 question-case pairs for each of four judges). A/B/C each recommend 254 pairs. The original 104 OpenAI request bodies and stored vectors are included. See config/models.json for requested model IDs. The recorded relevance judgments and rankings are not regenerated. The three additional judges' scores are recovered original records. The final manuscript includes all 20 questions; recall and F1 are zero when no useful case exists. Source registry entries are attribution records, not independent fact checks. LLM judgments are not expert judgments. Fresh API calls and embedding regeneration were not tested and may yield different results. Bootstrap intervals can differ with implementation and seed; original saved statistics remain the reference. The original validation set is not an untouched post-selection test.
+
+          Account links and Git history are omitted for anonymous review. Third-party source links are retained for attribution. No credentials are needed for frozen replay. Some legacy scripts are reference material only; the six commands above define the offline reproduction path. Redistribution rights and review policy must be confirmed by the submitting author.
+          """
+          import textwrap
+          (root/'README.md').write_text(textwrap.dedent(readme).replace('\n          ','\n'),encoding='utf8')
+          status=root/'REPRODUCTION_STATUS.json'
+          j=json.loads(status.read_text())
+          for k in list(j):
+              if k in ('source_commit','history_scan_initial','history_scan_final','post_publication_sensitive_path_check','security','pending','clean_checkout_ci','clean_checkout_ci_final'): j.pop(k)
+          j['prior_offline_ci_verification']='PASS in earlier clean-checkout verification job; author-identifying run links omitted'
+          j['release_scope']='Frozen replay only; no new API calls or embedding generation; no Git history in this archive; third-party rights not verified.'
+          status.write_text(json.dumps(j,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
+          # Keep original scientific inputs and request bytes. Only redact repository URLs and local account paths from auxiliary text, not experiment records.
+          identity=re.compile(rb'comjung-star|iovekjh34|jung[- ]?hun\s+kim|kim\s+jung[- ]?hun|'+ '김정훈'.encode()+rb'|ITCENENTEC',re.I)
+          creds=[rb'-----BEGIN (?:RSA |EC |OPENSSH |DSA |ENCRYPTED )?PRIVATE KEY-----',rb'(?<![A-Za-z0-9_-])sk-(?:proj-|ant-api[0-9]+-|svcacct-)?[A-Za-z0-9_-]{32,}',rb'AIza[0-9A-Za-z_-]{35}',rb'(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{45,})',rb'(?:AKIA|ASIA)[A-Z0-9]{16}',rb'(?im)(?:OPENAI_API_KEY|ANTHROPIC_API_KEY|GEMINI_API_KEY|DEEPSEEK_API_KEY|GITHUB_TOKEN)\s*["\x27]?\s*[:=]\s*["\x27][A-Za-z0-9_.~+/=-]{24,}["\x27]']
+          email=re.compile(rb'[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}')
+          auxiliary={ 'docs/perspective-panels-full112-20261109/stage4/REPRODUCTION_NOTE.md','docs/perspective-selector-ablation-20261114/PROTOCOL.ko.md','docs/perspective-selector-ablation-20261114/RESULTS.ko.md','results/README.md','prompts/README.md'}
+          for p in auxiliary:
+              f=root/p
+              if not f.exists(): continue
+              b=f.read_bytes()
+              b=re.sub(rb'https?://(?:api\.|raw\.)?github(?:usercontent)?\.com/[^\s)\]"<>]*comjung-star[^\s)\]"<>]*',b'[repository reference withheld for anonymous review]',b,flags=re.I)
+              b=re.sub(rb'https?://(?:api\.|raw\.)?github(?:usercontent)?\.com/comjung-star/[^\s)\]"<>]*',b'[repository reference withheld for anonymous review]',b,flags=re.I)
+              f.write_bytes(b)
+          hits=[]
+          for p in sorted(root.rglob('*')):
+              if not p.is_file(): continue
+              blocks=[p.read_bytes()]
+              if p.suffix=='.npz':
+                  with zipfile.ZipFile(p) as z: blocks += [z.read(n) for n in z.namelist()]
+              for b in blocks:
+                  if identity.search(b): hits.append((str(p.relative_to(root)),'author identifier'))
+                  if any(re.search(x,b) for x in creds): hits.append((str(p.relative_to(root)),'credential candidate'))
+                  # Emails from public sources can still be personal; do not output addresses.
+                  if email.search(b): hits.append((str(p.relative_to(root)),'email candidate'))
+          print('Review scan: '+str(len(hits))+' candidate hits; no matched values printed.')
+          if hits:
+              print(json.dumps(hits,ensure_ascii=False))
+              raise SystemExit(2)
+          print('Prepared files:',sum(p.is_file() for p in root.rglob('*')))
+          PY
+      - name: Verify archive research content
+        working-directory: review-package
+        run: |
+          python -m pip install -r requirements-reproduction.txt
+          python scripts/run_frozen_request.py
+          python scripts/replay_frozen_rankings.py
+          python scripts/verify_frozen_metrics.py
+          python scripts/verify_four_model_metrics.py
+          node scripts/perspective_selector_ablation_20261114.mjs
+      - name: Build zip
+        run: |
+          python - <<'PY'
+          import pathlib, zipfile, subprocess, hashlib, json
+          root=pathlib.Path('review-package')
+          source='f8235552509bbd4bde2801622eb1b1d453b4c616'
+          # The control script can write generated outputs; restore the frozen originals.
+          for p in root.rglob('*'):
+              if p.is_file() and '__pycache__' in p.parts: p.unlink()
+          for p in ['docs/perspective-selector-ablation-20261114/results.json','docs/perspective-selector-ablation-20261114/RESULTS.ko.md']:
+              f=root/p
+              if p.endswith('results.json'): f.write_bytes(subprocess.check_output(['git','show',source+':'+p]))
+          # Only package the files already present in the source tree (and an anonymous manifest).
+          paths=set(subprocess.check_output(['git','ls-tree','-r','--name-only','-z',source]).decode().split('\0'))
+          fs=[p for p in sorted(root.rglob('*')) if p.is_file() and p.relative_to(root).as_posix() in paths]
+          records={p.relative_to(root).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in fs}
+          m=root/'PACKAGE_MANIFEST.json'; m.write_text(json.dumps({'verification':'offline replay passed','file_sha256':records},indent=2)+'\n')
+          with zipfile.ZipFile('AX_review_supplement.zip','w',compression=zipfile.ZIP_DEFLATED) as z:
+              for p in fs+[m]: z.write(p,p.relative_to(root).as_posix())
+          with zipfile.ZipFile('AX_review_supplement.zip') as z:
+              assert z.testzip() is None
+              print('Archive file count:',len(z.namelist()))
+          print('ZIP bytes:',pathlib.Path('AX_review_supplement.zip').stat().st_size)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AX-review-supplement
+          path: AX_review_supplement.zip
+          retention-days: 30
