@@ -1,0 +1,138 @@
+{
+  "status": "PILOT_FROZEN_FINAL_ENTERPRISE_DATASET_NOT_APPROVED",
+  "date": "2026-12-14",
+  "parent_commit": "132d25a30370310bcfa1995e09d129a1a10656f4",
+  "inputs": {
+    "candidate_blob": "127518d11706096a99de25fde9ce76a38dfc07c8",
+    "pair_blob": "2d78a333405302cfe0751c5c70aa1f324388cc79",
+    "source_blob": "c13e341cca5d71c211221e058c3d8bf897c0b3c4",
+    "eval_registry_blob": "2e37378e27cbfabdb4cc5a16d01b87007252eec9"
+  },
+  "materialization": {
+    "train_rows": 602,
+    "validation_rows": 102,
+    "csv_roundtrip_pass": true,
+    "case_overlap": 0,
+    "group_overlap": 0,
+    "unique_pairs": 704,
+    "python_script_execution": "not executed; materialized and checked directly with independent CSV parser"
+  },
+  "extended_leakage": {
+    "eval_cases": 112,
+    "eval_urls": 84,
+    "unique_external_cases": 352,
+    "primary_and_extractable_reference_url_matches": 0,
+    "max_token_jaccard": 0.09375,
+    "semantic_and_cross_language_overlap": "unverified",
+    "method": "canonical website plus extractable source/reference URLs; Latin and Hangul token Jaccard, min token length 3; no embeddings or LLM judgments"
+  },
+  "coverage": {
+    "source_functions": {
+      "General public services": 122,
+      "Economic affairs": 51,
+      "Environmental protection": 21,
+      "Social protection": 29,
+      "Public order and safety": 61,
+      "Housing and community amenities": 17,
+      "Education": 12,
+      "Health": 28,
+      "Recreation, culture and religion": 11
+    },
+    "source_applications": {
+      "Engagement management": 14,
+      "Smart Recognition processes": 26,
+      "Information analysis processes": 32,
+      "Monitoring policy implementation": 7,
+      "Service personalisation (various)": 104,
+      "Internal support processes": 37,
+      "Taking decisions on benefits": 12,
+      "Internal primary processes": 26,
+      "Supporting inspection processes": 13,
+      "Prediction and planning": 43,
+      "Predictive enforcement processes": 14,
+      "Service integration (various)": 12,
+      "Data Sharing Management": 3,
+      "Tracking of goods and assets along the supply chain": 1,
+      "Registration and data notarisation processes": 1,
+      "Innovating Public Policy": 6,
+      "Certification and validation processes": 1
+    },
+    "external_query_hangul_count": 0,
+    "eval_case_hangul_count": 44,
+    "positive_token_jaccard": {
+      "min": 0.014733,
+      "median": 0.076923,
+      "p95": 0.115702,
+      "max": 0.185185
+    },
+    "negative_token_jaccard": {
+      "min": 0,
+      "median": 0.021583,
+      "p95": 0.046875,
+      "max": 0.074766
+    },
+    "negative_distinct_targets": 217,
+    "query_word_count": {
+      "min": 14,
+      "median": 27,
+      "p95": 37,
+      "max": 45
+    },
+    "case_word_count": {
+      "min": 16,
+      "median": 177,
+      "p95": 210,
+      "max": 1427
+    }
+  },
+  "source_decisions": [
+    {
+      "source": "PSTW",
+      "url": "https://interoperable-europe.ec.europa.eu/collection/public-sector-tech-watch/pstw-cases-viewer-data-download",
+      "status": "pilot only",
+      "reason": "CC BY 4.0; public sector, English query spans, source text creation and translation provenance not certified; weak relevance labels"
+    },
+    {
+      "source": "실전 AX 리포트 PART 5",
+      "local_evidence": "data/ax_report_part5_review.md; data/ax_report_part5_validation.csv",
+      "status": "hold all 13 for new external training",
+      "reason": "7 historically promoted into research dataset, 1 supplemental, 5 HOLD (historical review); exact current-evaluation equivalence not established; no screenshots; no book text reuse"
+    },
+    {
+      "source": "AI Use Cases Library",
+      "url": "https://github.com/abbasmahdi-ai/ai-use-cases-library/blob/main/docs/methodology.md",
+      "status": "exclude processed texts/labels",
+      "reason": "methodology section 5 confirms LLM enrichment"
+    },
+    {
+      "source": "ZenML LLMOps Database",
+      "url": "https://huggingface.co/datasets/zenml/llmops-database",
+      "status": "exclude processed texts",
+      "reason": "dataset card confirms Claude-generated summaries"
+    },
+    {
+      "source": "한국데이터산업진흥원 산업분야별 데이터활용 사례",
+      "url": "https://www.data.go.kr/data/15163046/fileData.do",
+      "status": "priority candidate; raw CSV not retrieved",
+      "reason": "official metadata CSV; unrestricted use; native problem, analysis and outcomes fields; mixed AI and non-AI cases, row-level provenance and deployment review needed; direct download blocked by DNS in runtime"
+    }
+  ],
+  "release_gates": {
+    "native_source_verified": true,
+    "exact_url_screening": true,
+    "train_validation_materialized": true,
+    "enterprise_representativeness": false,
+    "korean_coverage": false,
+    "source_LLM_free_provenance": false,
+    "independent_gold_relevance": false,
+    "semantic_cross_language_leakage": false,
+    "sufficient_training_size": "not established; learning curves required after model choice"
+  },
+  "next_ingest": [
+    "Download original KDATA CSV, retain date and SHA-256, verify data authoring/translation provenance.",
+    "Exclude non-AI, speculative/pilot-only, product-only or unverifiable rows; retain original problem and implementation fields, no LLM-generated text or labels.",
+    "Screen all candidate organizations, URLs, titles and cross-language same deployments against frozen 112 evaluation cases; ambiguous rows quarantine.",
+    "Group by organization/project and keep splits separate; distinguish source-aligned self-supervised pairs and independently assessed relevance; no arbitrary relabeling.",
+    "Use both models on identical eligible train/validation data; establish sample adequacy by validation learning curve without evaluation access."
+  ]
+}
