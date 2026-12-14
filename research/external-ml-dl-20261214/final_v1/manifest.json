@@ -1,0 +1,103 @@
+{
+  "version": "external-ax-weak-v1.0",
+  "status": "FROZEN_EXTERNAL_WEAK_TRAINING_RELEASE_NOT_GOLD_OR_ENTERPRISE_REPRESENTATIVE",
+  "date": "2026-12-14",
+  "parent_commit": "3f870aafcd06d1d437941712edb27e6ce648fdc6",
+  "inputs": {
+    "source_snapshot_blob": "c13e341cca5d71c211221e058c3d8bf897c0b3c4",
+    "candidate_blob": "127518d11706096a99de25fde9ce76a38dfc07c8",
+    "previous_pairs_blob": "2d78a333405302cfe0751c5c70aa1f324388cc79",
+    "eval_registry_blob": "2e37378e27cbfabdb4cc5a16d01b87007252eec9",
+    "kdata_original_sha256": "da8b16586a5b1f135017f23a60ef74a7e42524ce9fb50beda62a283ef89ab699",
+    "kdata_candidate_file": "source_aligned_candidates_25.csv (uploaded prior review artifact)"
+  },
+  "counts": {
+    "cases": 352,
+    "train": 602,
+    "validation": 102,
+    "pairs": 704,
+    "positive": 352,
+    "negative_weak_contrast": 352,
+    "kdata_quarantine": 25,
+    "gold_labels": 0,
+    "new_llm_generated_texts": 0,
+    "new_llm_relevance_judgments": 0
+  },
+  "checks": {
+    "source_text_metadata_exact": true,
+    "eval_id_and_extracted_url_matches_zero": true,
+    "case_split_overlap_zero": true,
+    "group_split_overlap_zero": true,
+    "unique_pair_ids": true,
+    "positive_same_record": true,
+    "negative_native_classification_contrast": true,
+    "all_pairs_same_split": true,
+    "balanced_train": true,
+    "balanced_validation": true,
+    "materialized_csv_roundtrip": true,
+    "quarantine_count_and_unjudged": true,
+    "quarantine_csv_roundtrip": true,
+    "lexical_shortcut_reduced": true
+  },
+  "diagnostics": {
+    "before": {
+      "train": {
+        "positive_n": 301,
+        "negative_n": 301,
+        "positive_median": 0.075472,
+        "negative_median": 0.021583,
+        "token_overlap_auc": 0.9813633403604817
+      },
+      "validation": {
+        "positive_n": 51,
+        "negative_n": 51,
+        "positive_median": 0.080292,
+        "negative_median": 0.021429,
+        "token_overlap_auc": 0.9859669357939254
+      }
+    },
+    "after": {
+      "train": {
+        "positive_n": 301,
+        "negative_n": 301,
+        "positive_median": 0.0754717,
+        "negative_median": 0.0619469,
+        "token_overlap_auc": 0.6901358704650059
+      },
+      "validation": {
+        "positive_n": 51,
+        "negative_n": 51,
+        "positive_median": 0.08029197,
+        "negative_median": 0.05263158,
+        "token_overlap_auc": 0.8514033064206075
+      }
+    },
+    "interpretation": "AUC of ranking proxy positives above weak contrasts using token overlap only; not model or retrieval evaluation; matched contrasts intentionally reduce shortcut, not proof of actual irrelevance.",
+    "max_target_reuse": 6,
+    "capacity_fallback_queries": 0
+  },
+  "selection": {
+    "ordering": "PSTW ID ascending lexical order",
+    "positive": "native description split into disjoint spans",
+    "negative": "different group, organization/website where present, all 3 native metadata classes differ, same split, Jaccard <= 0.15; choose closest to positive overlap, then lower reuse, then ID; prefer target reuse <6; fallback permitted",
+    "tokenization": "lowercase whitespace normalization then Latin/Hangul alphanumeric tokens of length >2"
+  },
+  "source_attribution": {
+    "EU": "European Commission JRC, Public Sector Tech Watch, EU_PSTW_202609, CC BY 4.0 as recorded in pstw_license_evidence.json; adapted by segmentation and weak pair formation",
+    "KDATA": "한국데이터산업진흥원 산업분야별 데이터활용 사례 20260831, https://www.data.go.kr/data/15163046/fileData.do; portal unrestricted use; quarantine only"
+  },
+  "decisions": {
+    "training_release": "freeze v1 as bounded weak-supervised baseline training input; identical train and validation for ML/DL, not a relevance benchmark",
+    "kdata": "all 25 remain UNJUDGED and UNASSIGNED; original authoring and same project cannot be certified from anonymized records; 1368 has partial external corroboration (supplier and matching 200-case inspection time), but buyer and long-term production deployment not confirmed; do not treat article as definitive match: https://www.mk.co.kr/news/business/10862970",
+    "book": "excluded due to previous corpus inclusion and missing original/rights",
+    "evaluation": "112 original evaluation case registry unchanged; no evaluation scores used for pair selection, only overlap screening",
+    "remaining_limitations": [
+      "Independent semantic and cross-language duplicate screening not certified.",
+      "Source-level publication authoring/translation and LLM involvement not certified; no new LLM text or judgments.",
+      "Weak negatives are not independently assessed irrelevance; possible false negatives.",
+      "All 352 released cases public-sector, native stored English text; Korean private-sector coverage not met. KDATA excluded from fitting and validation.",
+      "Adequacy for ML and DL is unproven; next step validation-only learning curves and separate ablation with previous weak pairs. No final test tuning.",
+      "No comparative performance claim until actual experiments; no gold benchmark or representative enterprise training set claimed."
+    ]
+  }
+}

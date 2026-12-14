@@ -1,0 +1,11 @@
+# External AX weak training release v1.0 — frozen 2026-12-14
+
+**Scope:** fixed input for a bounded ML/DL weak-supervised comparison, NOT a final gold relevance benchmark or verified representative enterprise corpus. Do not treat this as closure of the independent semantic-overlap, enterprise or Korean-language requirements. This release does not change the paper's frozen evaluation cases or judgments.
+
+- `train.csv`: 602 pairs (301 positives, 301 weak contrasts); `validation.csv`: 102 (51/51). Use identical training/validation data for ML and DL; never fit/tune on the existing test.
+- `pairs.csv`: exact pair IDs and lexical scores. `manifest.json`: provenance, deterministic pairing criteria and diagnostics. Use the pre-existing `../pilot_train.csv` and `../pilot_validation.csv` only for a separately reported sensitivity run.
+- `quarantine_kdata25.csv`: 25 Korean source-aligned candidate records, all unjudged, unassigned, NOT permitted for fitting/validation. Original metadata: KDATA public data portal dataset 20260831, use unrestricted as recorded in earlier audit; original organization or project identity and independent deployment not cleared. Do not use this file as labeled data. Book sources remain excluded.
+
+Positives reconnect disjoint source spans. Weak contrasts have different native government function, application, AI class, project group and available organization/website; matching lexical similarity to the positive reduces a trivial token-overlap shortcut. They are NOT verified irrelevant. Token-overlap AUC before/after is a diagnostic on the proxy labels, not model accuracy or recommendation quality. No LLM-generated text or relevance judgments added. Original publisher text generation provenance is unknown. Source: European Commission/JRC Public Sector Tech Watch, EU_PSTW_202609, CC BY 4.0 per source evidence, adaptations as documented. 
+
+Training sufficiency is not asserted: use validation-only learning curves, report sampling sensitivity, identical preprocessing and training conditions, and freeze design before accessing test outcomes. A definitive representative corporate comparison remains blocked by domain/language coverage and independent leakage/label clearance. No claims of model superiority.
