@@ -1,0 +1,220 @@
+{
+  "version": "1.0",
+  "status": "DESIGN_FROZEN_IMPLEMENTATION_AND_EMPIRICAL_READINESS_PENDING",
+  "scope": "bounded weak-supervised cross-domain comparison, not definitive enterprise benchmark",
+  "train_commit": "faa7323561aed54812016d5b367baa2c1259a566",
+  "train_path": "research/external-ml-dl-20261214/final_v1/train.csv",
+  "train_blob": "928f54f5358ca2e83f2336361b4ef3e278181628",
+  "validation_path": "research/external-ml-dl-20261214/final_v1/validation.csv",
+  "validation_blob": "711f6a2a360439513b59e6280e07d7ffc9044565",
+  "quarantine_excluded": true,
+  "train_pairs": 602,
+  "validation_pairs": 102,
+  "eval_commit": "f8235552509bbd4bde2801622eb1b1d453b4c616",
+  "eval_inputs": {
+    "questions": {
+      "path": "docs/perspective-omission-validation20-20261110/fresh-questions.json",
+      "blob": "10737152b59fa2657a6201c60ee3e894bf7c60a3"
+    },
+    "cases": {
+      "path": "docs/dense-bm25-candidates-2026-10-27/case_registry.json",
+      "blob": "0c9036f89c3d54c335fd18bc5c608b8f8b005d4e"
+    },
+    "budgets_and_existing_sets": {
+      "path": "docs/perspective-omission-validation20-20261110/rankings.json",
+      "blob": "7bedb58ccaab12256d93e1128c6649690dae4f51"
+    },
+    "grades": {
+      "path": "results/four_model_grades.csv",
+      "blob": "240902e237905233334bc536f5d82edb9858885f"
+    }
+  },
+  "eval_contract": {
+    "queries": 20,
+    "cases": 112,
+    "pairs_per_condition": 2240,
+    "recommendation_budget": {
+      "VQ001": 18,
+      "VQ002": 18,
+      "VQ003": 13,
+      "VQ004": 12,
+      "VQ005": 11,
+      "VQ006": 11,
+      "VQ007": 12,
+      "VQ008": 13,
+      "VQ009": 12,
+      "VQ010": 13,
+      "VQ011": 14,
+      "VQ012": 16,
+      "VQ013": 19,
+      "VQ014": 16,
+      "VQ015": 18,
+      "VQ016": 18,
+      "VQ017": 5,
+      "VQ018": 5,
+      "VQ019": 5,
+      "VQ020": 5
+    },
+    "total_recommended_per_condition": 254,
+    "relevant_grade_min": 2,
+    "primary_judge": "openai",
+    "sensitivity_judges": [
+      "claude",
+      "gemini",
+      "deepseek"
+    ],
+    "question_strata": {
+      "symptoms": [
+        "VQ001",
+        "VQ012"
+      ],
+      "multiwork": [
+        "VQ013",
+        "VQ016"
+      ],
+      "explicit_target": [
+        "VQ017",
+        "VQ020"
+      ]
+    },
+    "not_unseen_test": true,
+    "original_test15": "sealed; not accessed"
+  },
+  "input": {
+    "query": "original query verbatim",
+    "training_case": "case_text verbatim",
+    "evaluation_case": "problem + newline + task + newline + context (no added field labels)",
+    "normalize": "NFC; normalize line endings only; no translation, no LLM-generated fields, no metadata feature",
+    "max_tokens_per_model": 512,
+    "truncation": "preserve entire query; choose longest common Unicode codepoint prefix of case text fitting both BGE single-text and GTE pair incl special tokens within 512; if query alone exceeds bound stop; record truncation counts; shared exact text to ML and DL; original A/B/C unchanged"
+  },
+  "models": {
+    "ML_LR": {
+      "type": "L2 logistic regression on frozen BGE-M3 pair features",
+      "encoder": "BAAI/bge-m3",
+      "encoder_fingerprints": "config/embedding_model.json at f8235552509bbd4bde2801622eb1b1d453b4c616",
+      "normalize": true,
+      "features": "[cosine, abs(q-d), q*d] (2049); StandardScaler fit on training subset only",
+      "solver": "lbfgs",
+      "C_grid": [
+        0.001,
+        0.01,
+        0.1,
+        1
+      ],
+      "max_iter": 2000,
+      "tie": "smaller C",
+      "sklearn": "1.6.1"
+    },
+    "DL_ZERO": {
+      "model": "Alibaba-NLP/gte-multilingual-reranker-base",
+      "revision": "9ba3cad4568fc0c9299265c963d1eb11df23840d",
+      "transformers": "5.18.0",
+      "trust_remote_code": false,
+      "score": "raw single logit"
+    },
+    "DL_FT": {
+      "base": "DL_ZERO",
+      "loss": "BCEWithLogitsLoss",
+      "optimizer": "AdamW",
+      "learning_rate_grid": [
+        0.000005,
+        0.00001,
+        0.00002
+      ],
+      "epochs": [
+        1,
+        2,
+        3
+      ],
+      "batch_size": 4,
+      "gradient_accumulation": 4,
+      "weight_decay": 0.01,
+      "warmup_ratio": 0.1,
+      "max_grad_norm": 1,
+      "precision": "fp32 reference; GPU recommended; lower microbatch with compensating accumulation allowed only before lock",
+      "tie": "earlier epoch, lower LR",
+      "seeds": [
+        42,
+        43,
+        44
+      ]
+    }
+  },
+  "learning_curve": {
+    "fractions": [
+      0.25,
+      0.5,
+      0.75,
+      1
+    ],
+    "grouping": "query_group sorted by SHA256(seed|group); nested prefixes nearest target query count; keep 2 pairs/query; validation never changes; negative targets from original train partition may recur; count actual distinct queries and target cases",
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "primary": "query pair accuracy (strict positive score > contrast; tie 0.5)",
+    "secondary": [
+      "binary ROC-AUC",
+      "BCE",
+      "training/validation gap"
+    ],
+    "selection": "tune full 602 only using mean validation pair accuracy across seeds (LR deterministic once; DL mean across 3 seeds); tie rules fixed; learning curves use selected settings, no reselect; evaluate all 3 DL seeds separately and average metrics; do not select best test seed",
+    "diagnostic": "if full-vs-75% validation mean gain >0.05 or seed SD >0.05 or full pair accuracy <=0.5, flag unstable/insufficient; otherwise only provisionally stable on weak labels; never proof of target-domain sufficiency"
+  },
+  "evaluation": {
+    "conditions": [
+      "A_BASE",
+      "B_MAIN",
+      "C_REVIEW",
+      "ML_LR",
+      "DL_ZERO",
+      "DL_FT"
+    ],
+    "new_models_score_all_candidates": true,
+    "tie": "case_id ascending",
+    "primary": "macro F1 at original per-query U, OpenAI",
+    "secondary": [
+      "macro precision",
+      "macro recall",
+      "nDCG@U for ranked ML/DL/A only (C/B unordered union, no invented order)",
+      "question wins/ties/losses",
+      "latency and compute separately"
+    ],
+    "zero_gold": "retain all 20; P/R/F1=0 when no relevant; report separately",
+    "primary_contrasts": [
+      "C_REVIEW - ML_LR",
+      "C_REVIEW - DL_FT"
+    ],
+    "bootstrap": {
+      "unit": "paired question",
+      "n": 20000,
+      "seed": 20261214,
+      "CI": 0.95
+    },
+    "multiplicity": "Holm adjustment for two primary paired sign-flip permutation tests (exact enumeration of 2^20 signs or deterministic equivalent); all other analyses descriptive",
+    "decision": "report signed difference, CI, adjusted p; no posthoc model/data/threshold changes; no claim of superiority if CI includes zero or Holm p>=0.05; prior 20 questions already used historically, not untouched final test; four judges not independent human gold"
+  },
+  "gates": [
+    "Verify pinned files, original A/B/C reproduction (all 20 sets and metrics).",
+    "Before model inference verify model revision, hashes, native GTE load, dependency lock and offline local inference; stop if unavailable, no silent substitution or paid API.",
+    "No evaluation grades or metrics in fitting/tuning process. Export checkpoint/config hash and freeze before running evaluation. Do not open sealed Test15.",
+    "Verify no NaN, duplicate IDs, missing scores; all 2240 for each new model/seed, top-U exact.",
+    "Report validation curve, language/domain limitations, unknown publisher AI authoring, remaining semantic leakage and proxy false negatives. KDATA 25 excluded; no claims of final representative dataset."
+  ],
+  "artifacts": [
+    "environment.lock",
+    "input_hashes.json",
+    "training_config.lock.json",
+    "validation_learning_curves.csv",
+    "checkpoint_manifest.json",
+    "scores.csv",
+    "recommendations.csv",
+    "per_question_metrics.csv",
+    "summary.csv",
+    "paired_statistics.json",
+    "failures.json",
+    "execution_log.json"
+  ]
+}
