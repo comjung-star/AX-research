@@ -1,0 +1,9 @@
+# External AX weak-supervision pilot (2026-12-14)
+
+Status: **pilot only, NOT final gold-labeled enterprise benchmark**.
+
+Inputs: original EU PSTW snapshot and previously screened `eu_native_candidates.csv` at parent 5fdfdb71a8bf57a8d1fb451e041ab904e0f5d7a6. The source texts are verbatim spans; the positive pair reconnects disjoint spans from the same published record. Negative pairs are *weak* contrasts: different source-native government function, application type, AI class, distinct group and organization/website, same split, lexical token Jaccard <= 0.10. Prefer existing review queue; if none qualifies, deterministically choose the lowest-Jaccard eligible pair, ties by PSTW ID. This selection does not establish ground-truth irrelevance. No LLM labels or generated queries are used in this step. Source creation/translation provenance is not established.
+
+Files: `weak_pairs.csv` contains 704 pair IDs and weak labels; `weak_pilot_manifest.json` records checks and limits. To materialize texts for model input, run `python research/external-ml-dl-20261214/materialize_weak_pilot.py --output /tmp/ax-weak-pilot` from repository root. This does not touch original evaluation or train models. Use train split only for fitting; validation only for pilot selection. Do not use final evaluation for tuning.
+
+Training data is a proxy retrieval objective; report it as source-native self/weak supervision, not independent relevance ground truth. Original dataset attribution: European Commission, Public Sector Tech Watch (PSTW), snapshot EU_PSTW_202609, recorded license CC BY 4.0; confirm official license and attribution before redistribution. Linked site texts are not newly copied. Enterprise examples and book sources are excluded pending original evidence and rights. Do not conclude model superiority from this pilot or substitute the pilot for final external dataset review.
