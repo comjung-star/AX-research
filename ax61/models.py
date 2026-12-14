@@ -170,12 +170,13 @@ def predict(m, tok, t):
     return s
 
 
-def train_dl(t, tok, lr, epochs, seed, callback):
+def train_dl(t, tok, lr, epochs, seed, callback, *, device="cuda"):
     import torch
     from transformers import set_seed, get_linear_schedule_with_warmup
 
     set_seed(seed)
-    m = gte("cuda")
+    require(device == "cuda" or (device == "cpu" and len(t) <= 18 and epochs == 1), "CPU pilot only")
+    m = gte(device)
     opt = torch.optim.AdamW(m.parameters(), lr=lr, weight_decay=F["weight_decay"])
     b = F["batch_size"]
     step = b * F["gradient_accumulation"]
