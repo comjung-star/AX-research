@@ -1,0 +1,33 @@
+{
+  "model": "75f581891ae28f5216312f569177b1e50d0ccb501773845ac1a5d9719c59bfd7",
+  "inputs": "ad165d222c78cd5c1406b10e3e22c37b96720c403bab475e86a276aa970a2237",
+  "versions": "d67dbd72a876dba09ca2997fe8dbbac32a076b3d361c5a50d7f5637f3fefac2c",
+  "normalization": "NFC, whitespace runs -> space, strip, ASCII lowercase lexical only",
+  "fields": [
+    "problem",
+    "task",
+    "context"
+  ],
+  "ngram": [
+    2,
+    3
+  ],
+  "idf": "cases only smooth l2 raw tf",
+  "empty_union": 0,
+  "chunk": "128 incl specials, nonoverlap weighted by content tokens, L2 final",
+  "seed": 20261214,
+  "bootstrap": 20000,
+  "CI": "linear percentile 95%",
+  "test": "exact two sided sign flip, Holm C-A across three",
+  "alpha": 0.05,
+  "atol": 1e-12,
+  "repeat_atol": 1e-06,
+  "ranks": "exact midrank, 100*(112-rank)/111, score desc then ID asc for top U",
+  "methods": [
+    "tfidf",
+    "jaccard",
+    "sbert"
+  ],
+  "threads": 4,
+  "batch": 8
+}
