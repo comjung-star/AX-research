@@ -9,3 +9,5 @@ python test_eval.py -v > unit_tests.log 2>&1 && python score.py && python compar
 ```
 
 prepare.py는 evaluation_dataset.csv를 생성한다. 입력 파일 해시는 input_manifest.json과 대조한다. score.py 재실행 시 동일 설정과 소스의 .cache7 체크섬이 일치하는 완료 평가법과 임베딩을 재사용한다. 실행 기록은 누적된다. 통합표는 integrated_results.csv, 기존 발표 수치는 llm_detail.csv, 통계는 paired_statistics.json을 참조한다. Python 최적화 모드는 사용하지 않는다.
+
+독립 검산은 python audit.py로 실행한다. audit.json은 동일 추천 집합 문항과 통계 검산 결과다. 유형별 집계는 question_type_summary.csv, 승무패는 wins_ties_losses.csv에 있다.
