@@ -77,11 +77,14 @@ def embed(net, items):
         ids = tok.encode(
             norm(s), add_special_tokens=False, truncation=False, verbose=False
         )
+        assert tok.encode(
+            norm(s), add_special_tokens=True, truncation=False, verbose=False
+        ) == [tok.cls_token_id, *ids, tok.sep_token_id]
         parts = [ids[i : i + limit] for i in range(0, len(ids), limit)]
         assert ids and sum(parts, []) == ids
         bounds.append((len(chunks), np.array(list(map(len, parts)))))
         for j, p in enumerate(parts):
-            a = tok.build_inputs_with_special_tokens(p)
+            a = [tok.cls_token_id, *p, tok.sep_token_id]
             assert len(a) <= 128 and len(a) - len(p) == 128 - limit and a[1:-1] == p
             chunks.append(a)
             logs.append(

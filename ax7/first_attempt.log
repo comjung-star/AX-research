@@ -1,0 +1,26 @@
+test_bad (__main__.Checks.test_bad) ... ok
+test_input (__main__.Checks.test_input) ... ok
+test_jaccard (__main__.Checks.test_jaccard) ... ok
+test_normalization (__main__.Checks.test_normalization) ... ok
+test_ranks (__main__.Checks.test_ranks) ... ok
+test_resources (__main__.Checks.test_resources) ... ok
+test_sbert (__main__.Checks.test_sbert) ... FAIL
+test_stats (__main__.Checks.test_stats) ... ok
+test_tfidf (__main__.Checks.test_tfidf) ... ok
+
+======================================================================
+FAIL: test_sbert (__main__.Checks.test_sbert)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/75dacdfd39a7/ax7/test_eval.py", line 65, in test_sbert
+    z, L = embed(net, items)
+           ^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/75dacdfd39a7/ax7/score.py", line 85, in embed
+    assert len(a) <= 128 and len(a) - len(p) == 128 - limit and a[1:-1] == p
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+
+----------------------------------------------------------------------
+Ran 9 tests in 5.215s
+
+FAILED (failures=1)
