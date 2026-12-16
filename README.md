@@ -53,3 +53,7 @@ Only blank .env.example is provided. No actual API keys, private decryption key,
 ### Final verification record
 
 The `verify` job passed again in [the final data-and-code checkout](https://github.com/comjung-star/AX-research/actions/runs/48094053470). The separate historical security job flagged candidate credential patterns in existing repository history; none matched in the curated HEAD tree. The overall combined run is marked failed because of these historical candidates. No candidate value or location is published. Refer to REPRODUCTION_STATUS.json for scope and limitations. This is not a complete secret audit.
+
+## Additional embedding-model comparison (Section 4.6)
+
+See [ax8/README.md](ax8/README.md) for the separate BGE-M3 / multilingual MiniLM experiment, frozen results, implementation and verification. The original main experiment and offline replay above remain unchanged. The new comparison uses the original 8,960 judgments, matched recommendation counts and separately reported native counts. No new paid API evaluation was performed. The additional files were screened heuristically for credential patterns; historical security limitations above still apply.
